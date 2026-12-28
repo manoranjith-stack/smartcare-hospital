@@ -1,0 +1,1935 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SmartCare Hospital</title>
+<meta name="claude:search" content="Interactive preview of a blue and white hospital management web app. Pick a staff role and try patient records, appointments, a live emergency monitor, sensor charts and devices, all with made-up data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: none;
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: none;
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: none;
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: none;
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+:root{
+  --navy:#08234f;--primary:#0b3d91;--blue:#1d63d8;--sky:#38bdf8;--light:#e8f1ff;--bg:#f4f8fe;--white:#fff;
+  --text:#10213f;--muted:#5b6b88;--line:#e0e9f6;--red:#d7263d;--red-bg:#fdecee;--green:#118a55;--green-bg:#e6f7ee;
+  --orange:#b86200;--orange-bg:#fff2de;--grey:#66738a;--grey-bg:#edf0f5;
+  --radius:16px;--shadow:0 1px 2px rgba(8,35,79,.05),0 8px 24px rgba(8,35,79,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+h1{font-size:23px;letter-spacing:-.02em}h2{font-size:16px;letter-spacing:-.01em}h3{font-size:14px}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.muted{color:var(--muted)}.small{font-size:12px}
+svg.i{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:10px;padding:9px 16px;font:600 13.5px inherit;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--primary));color:#fff;box-shadow:0 4px 12px rgba(29,99,216,.25);transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px);text-decoration:none}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.ghost{background:#fff;color:var(--primary);border-color:var(--line);box-shadow:none}
+.btn.danger{background:var(--red);box-shadow:none}
+.btn.sm{padding:5px 11px;font-size:12.5px;border-radius:8px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #cfdcf0;border-radius:10px;padding:9px 12px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(56,189,248,.35);border-color:var(--blue)}
+textarea{resize:vertical;min-height:76px}
+label{display:block;font-weight:600;font-size:12.5px;margin-bottom:5px;color:#2b3d5e}
+.grid-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid-form .full{grid-column:1/-1}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.card>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:10px 12px;background:#f6f9ff;white-space:nowrap}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:#f8fbff}
+tr.emergency{background:var(--red-bg)!important;box-shadow:inset 4px 0 0 var(--red)}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--grey-bg);color:var(--grey)}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-green{background:var(--green-bg);color:var(--green)}.b-red{background:var(--red-bg);color:var(--red)}
+.b-orange{background:var(--orange-bg);color:var(--orange)}.b-blue{background:var(--light);color:var(--blue)}
+.tag{display:inline-block;border:1px dashed var(--orange);color:var(--orange);border-radius:6px;padding:0 6px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.tag.real{border:1px solid var(--blue);color:var(--blue)}
+.empty{text-align:center;padding:30px 12px;color:var(--muted)}
+.spinner{width:34px;height:34px;border:4px solid var(--light);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:40px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toasts{position:fixed;right:18px;bottom:18px;z-index:2000;display:grid;gap:10px;max-width:min(380px,calc(100vw - 36px))}
+.toast{background:var(--navy);color:#fff;border-radius:12px;padding:13px 16px;box-shadow:0 10px 30px rgba(8,35,79,.3);border-left:5px solid var(--sky)}
+.toast.error,.toast.alert{border-left-color:#ff5c72}.toast.ok{border-left-color:#35d08a}
+.toast.alert{background:#8f1022}
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 28px));max-height:90vh;margin:auto;box-shadow:0 30px 80px rgba(8,35,79,.35);color:var(--text)}
+dialog::backdrop{background:rgba(8,28,62,.55);backdrop-filter:blur(3px)}
+dialog .head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+dialog .body{padding:22px}
+dialog .foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:#f8fbff;flex-wrap:wrap}
+.x{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--muted)}
+.notice{background:var(--light);border:1px solid #cfe0fb;border-radius:12px;padding:11px 15px;color:#173e7a;font-size:13px}
+.notice.warn{background:var(--orange-bg);border-color:#f3d5a5;color:#7a4300}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.key{display:block;background:var(--navy);color:#bfe6ff;padding:14px;border-radius:10px;word-break:break-all;margin:12px 0;user-select:all}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:252px;flex:none;background:linear-gradient(180deg,#0b3d91 0%,#08234f 60%,#061a3c 100%);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto;z-index:1200}
+.brand{display:flex;gap:11px;align-items:center;padding:0 8px 20px}
+.brand img{width:42px;height:42px;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.2)}
+.brand b{display:block;font-size:16px;line-height:1.2}.brand span{font-size:11.5px;color:#a9c7f5}
+.sidebar nav{display:grid;gap:3px}
+.sidebar nav a{display:flex;align-items:center;gap:11px;color:#c9dbfa;padding:10px 12px;border-radius:11px;font-weight:600;font-size:13.5px}
+.sidebar nav a:hover{background:rgba(255,255,255,.09);text-decoration:none;color:#fff}
+.sidebar nav a.active{background:#fff;color:var(--primary);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 26px;position:sticky;top:0;z-index:1100}
+.topbar .spacer{flex:1}
+.icon-btn{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--primary);cursor:pointer}
+.count{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:99px;font-size:10.5px;font-weight:700;padding:0 5px;min-width:18px;text-align:center}
+.user{display:flex;gap:10px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--blue));color:#fff;display:grid;place-items:center;font-weight:700}
+#menuBtn{display:none}
+.sos{display:none;align-items:center;gap:8px;background:var(--red);color:#fff;border-radius:99px;padding:7px 14px;font-weight:700;font-size:12.5px;animation:pulse 1.6s infinite}
+.sos:hover{color:#fff;text-decoration:none}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(215,38,61,.18)}}
+#drawer{position:fixed;right:22px;top:66px;width:min(390px,calc(100vw - 28px));max-height:70vh;overflow:auto;z-index:1500;padding:14px}
+#drawer .n{padding:10px 4px;border-bottom:1px solid var(--line)}
+.content{padding:26px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-content:start}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.hero{background:linear-gradient(120deg,#0b3d91,#1d63d8 55%,#38bdf8);color:#fff;border-radius:20px;padding:24px 28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;box-shadow:0 14px 34px rgba(29,99,216,.28);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero p{color:#dbeafe}.hero .btn{background:#fff;color:var(--primary);box-shadow:none}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;color:#eff7ff}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.quick{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow);color:var(--text);text-decoration:none}
+.quick:hover{text-decoration:none;border-color:#bfd4ff;transform:translateY(-1px)}
+.quick .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--light);color:var(--blue)}
+.quick b{display:block;font-size:13.5px}.quick span{display:block;font-size:12px;color:var(--muted)}
+.status-strip{display:flex;gap:10px;flex-wrap:wrap}
+.status-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#35c77a;box-shadow:0 0 0 4px rgba(53,199,122,.12)}
+.dot.warn{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.12)} .dot.danger{background:#e24b5a;box-shadow:0 0 0 4px rgba(226,75,90,.12)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.stat{display:flex;gap:14px;align-items:center;padding:17px}
+.stat .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--light);color:var(--blue)}
+.stat .ico svg{width:23px;height:23px}
+.stat b{display:block;font-size:26px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+.stat.red .ico{background:var(--red-bg);color:var(--red)}.stat.green .ico{background:var(--green-bg);color:var(--green)}
+.stat.orange .ico{background:var(--orange-bg);color:var(--orange)}.stat.grey .ico{background:var(--grey-bg);color:var(--grey)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters>*{width:auto;min-width:150px}.filters .grow{flex:1;min-width:200px}
+.monitor{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pcard{border-top:5px solid #b9c3d4}
+.pcard.NORMAL{border-top-color:var(--green)}
+.pcard.EMERGENCY{border-top-color:var(--red);background:linear-gradient(180deg,#fff0f2,#fff 55%);box-shadow:0 0 0 2px rgba(215,38,61,.35),var(--shadow)}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.vital{background:var(--bg);border-radius:12px;padding:10px 12px}
+.vital b{font-size:21px;font-variant-numeric:tabular-nums}.vital small{display:block;color:var(--muted);font-weight:600}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px}
+dt{color:var(--muted);font-size:12.5px}dd{font-weight:600;overflow-wrap:anywhere}
+#map{height:520px;border-radius:12px;z-index:0}
+.charts canvas{max-height:260px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nowrap{white-space:nowrap}
+.timeline li{list-style:none;border-left:3px solid var(--light);padding:0 0 12px 14px}
+.login{display:grid;grid-template-columns:1.15fr 1fr;min-height:100vh;background:#fff}
+.login .art{position:relative;overflow:hidden;background:linear-gradient(145deg,#061a3c,#0b3d91 55%,#1d63d8);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.login .art::after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;right:-200px;top:-160px;background:radial-gradient(circle,rgba(56,189,248,.45),transparent 65%)}
+.login .art h1{font-size:clamp(30px,3.4vw,46px);line-height:1.12;max-width:13ch}
+.login .art p{color:#c6dbff;max-width:46ch;font-size:15px}
+.pulse-line{width:100%;max-width:520px;height:90px}
+.pulse-line path{fill:none;stroke:#38bdf8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:900;animation:draw 3.5s ease-out forwards}
+@keyframes draw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chips span{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);border-radius:99px;padding:6px 14px;font-weight:600;font-size:12.5px}
+.login .panel{display:grid;place-items:center;padding:30px}
+.login form{width:min(380px,100%);display:grid;gap:15px}
+.login form .btn{padding:12px}
+.error-box{background:var(--red-bg);color:var(--red);border-radius:10px;padding:10px 13px;font-weight:600}
+.link{background:none;border:0;color:var(--blue);font:600 13px inherit;font-family:inherit;cursor:pointer}
+@media(max-width:860px){.login{grid-template-columns:1fr}.login .art{padding:30px 24px}.login .art .pulse-line,.login .art p{display:none}}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+  .sidebar{position:fixed;left:0;transform:translateX(-105%);transition:transform .22s}
+  body.nav-open .sidebar{transform:none;box-shadow:0 0 0 100vmax rgba(8,28,62,.5)}
+  #menuBtn{display:inline-grid}
+  .content{padding:16px}.topbar{padding:10px 16px;gap:10px}
+  .user .who{display:none}
+}
+@media(max-width:620px){
+  .grid-form{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{padding:12px;gap:10px}.stat .ico{width:36px;height:36px}.stat b{font-size:21px}
+  .filters>*{width:100%}
+  .monitor{grid-template-columns:minmax(0,1fr)}
+  #map{height:360px}
+  .sos span{display:none}
+  .topbar h2{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{color-scheme:light}
+.roles{width:min(420px,100%);display:grid;gap:12px}
+.role{text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;cursor:pointer;box-shadow:var(--shadow)}
+.role:hover{border-color:var(--blue);background:var(--light)}.role b{display:block;font-size:15px;color:var(--primary)}.role span{color:var(--muted);font-size:12.5px}
+#map{background:repeating-linear-gradient(0deg,#e8f1ff 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,#e8f1ff 0 1px,#f6f9ff 1px 48px)}
+.mapnote{margin-bottom:12px}
+</style>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>const LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzNiODJmNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiM2Q5MSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjEzIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTIwIDEwaDh2MTBoMTB2OEgyOHYxMGgtOFYyOEgxMHYtOGgxMHoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOCAyNWgxMWwzLTYgNCAxMSAzLTVoMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM4YmRmOCIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=';</script>
+<script>// Shared client: API access, safe HTML templating, layout, dialogs, live updates.
+'use strict';
+const App = { user: null, csrf: null, refresh: null };
+
+/* html` escapes every interpolated value unless it is itself html` output. */
+class Safe { constructor(s) { this.s = s; } toString() { return this.s; } }
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const render = (v) => (v instanceof Safe ? v.s : Array.isArray(v) ? v.map(render).join('') : v === false || v == null ? '' : esc(v));
+const html = (strings, ...values) => new Safe(strings.reduce((out, s, i) => out + s + (i < values.length ? render(values[i]) : ''), ''));
+const $ = (sel, root = document) => root.querySelector(sel);
+const set = (el, content) => { if (el) el.innerHTML = render(content); };
+
+const ICONS = {
+  dashboard: 'M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 14h8v7H3z',
+  patients: 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-2a4 4 0 0 0-3-3.8M16 2.2a4 4 0 0 1 0 7.6',
+  add: 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M16 11h6',
+  calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+  alert: 'M12 3 2 20h20zM12 9v5M12 17.5v.1',
+  history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
+  pin: 'M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',
+  pulse: 'M2 12h4l3-8 5 16 3-8h5',
+  device: 'M7 7h10v10H7zM10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3',
+  staff: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0M12 14v5M9.5 16.5h5',
+  audit: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
+  settings: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4',
+  bell: 'M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  logout: 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',
+  check: 'M4 12l5 5L20 6',
+  wifi: 'M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5v.1',
+};
+const icon = (name) => new Safe(`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`);
+
+const NAV = [
+  ['dashboard.html', 'Dashboard', 'dashboard'],
+  ['patients.html', 'Patients', 'patients', 'patients.view'],
+  ['patient-register.html', 'Register patient', 'add', 'patients.write'],
+  ['appointments.html', 'Appointments', 'calendar', 'appointments.view'],
+  ['emergency.html', 'Emergency monitor', 'alert', 'emergency.view'],
+  ['emergency-history.html', 'Emergency history', 'history', 'emergency.view'],
+  ['location.html', 'Patient location', 'pin', 'location.view'],
+  ['sensor-history.html', 'Sensor history', 'pulse', 'sensors.view'],
+  ['devices.html', 'Devices', 'device', 'devices.manage'],
+  ['staff.html', 'Staff', 'staff', 'staff.manage'],
+  ['audit-logs.html', 'Audit logs', 'audit', 'audit.view'],
+  ['profile.html', 'My profile', 'user'],
+  ['settings.html', 'Settings', 'settings'],
+];
+const can = (p) => App.user?.permissions.includes(p);
+
+async function api(path, { method = 'GET', body, background = false } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (method !== 'GET') headers['X-CSRF-Token'] = App.csrf || '';
+  if (background) headers['X-Background'] = '1';
+  let res;
+  try {
+    res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch { throw new Error('Cannot reach the server. Check your connection.'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && data.error?.code === 'UNAUTHENTICATED' && !$('#adminLoginForm')) nav.href = '/index.html#expired';
+    throw Object.assign(new Error(data.error?.message || `Request failed (${res.status})`), { status: res.status });
+  }
+  return data;
+}
+
+function toast(message, type = 'ok') {
+  let box = $('#toasts');
+  if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); document.body.append(box); }
+  const el = document.createElement('div');
+  el.className = `toast ${type}`; el.textContent = message;
+  box.append(el);
+  setTimeout(() => el.remove(), type === 'alert' ? 12000 : 5000);
+}
+
+function modal({ title, body, submit, cancel = 'Close', danger = false, onSubmit }) {
+  const d = document.createElement('dialog');
+  set(d, html`<form novalidate>
+    <div class="head"><h2>${title}</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+    <div class="body">${body}</div>
+    <div class="foot"><button type="button" class="btn ghost" data-close>${cancel}</button>
+    ${submit && html`<button class="btn ${danger ? 'danger' : ''}">${submit}</button>`}</div></form>`);
+  document.body.append(d);
+  d.addEventListener('close', () => d.remove());
+  d.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => d.close(); });
+  $('form', d).onsubmit = async (e) => {
+    e.preventDefault();
+    if (!e.target.reportValidity()) return;
+    const button = e.submitter; if (button) button.disabled = true;
+    try { await onSubmit?.(formData(e.target), d); d.close(); }
+    catch (err) { toast(err.message, 'error'); if (button) button.disabled = false; }
+  };
+  d.showModal();
+  return d;
+}
+const confirmBox = (title, message, action) => modal({ title, body: html`<p>${message}</p>`, submit: 'Confirm', cancel: 'Cancel', danger: true, onSubmit: action });
+const formData = (form) => Object.fromEntries(new FormData(form));
+
+/* field(name, label, {type, options, value, required, full}) */
+function field(name, label, o = {}) {
+  const value = o.value ?? '';
+  const req = o.required ? new Safe('required') : '';
+  let input;
+  if (o.options) {
+    input = html`<select name="${name}" id="f_${name}" ${req}>${o.options.map((x) => {
+      const [v, t] = Array.isArray(x) ? x : [x, x];
+      return html`<option value="${v}" ${String(v) === String(value) ? new Safe('selected') : ''}>${t}</option>`;
+    })}</select>`;
+  } else if (o.type === 'textarea') {
+    input = html`<textarea name="${name}" id="f_${name}" ${req} maxlength="1000">${value}</textarea>`;
+  } else {
+    input = html`<input name="${name}" id="f_${name}" type="${o.type || 'text'}" value="${value}" ${req}
+      ${o.attrs ? new Safe(o.attrs) : ''}>`;
+  }
+  return html`<div class="${o.full ? 'full' : ''}"><label for="f_${name}">${label}${o.required ? ' *' : ''}</label>${input}</div>`;
+}
+
+const fmt = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' }) : '—');
+const badge = (text) => {
+  const c = { NORMAL: 'green', Connected: 'green', Completed: 'green', RESOLVED: 'green', Active: 'green',
+    EMERGENCY: 'red', ACTIVE: 'red', Disconnected: 'red', Cancelled: 'red', Revoked: 'red',
+    Pending: 'orange', ACKNOWLEDGED: 'orange', Confirmed: 'blue', Admitted: 'blue', Outpatient: 'blue', Issued: 'blue' }[text];
+  return html`<span class="badge ${c ? `b-${c}` : ''}">${text}</span>`;
+};
+const source = (simulated) => (simulated ? html`<span class="tag">SIMULATED DATA</span>` : html`<span class="tag real">DEVICE DATA</span>`);
+const demoTag = (isDemo) => isDemo ? html`<span class="tag">SIMULATED DATA</span>` : '';
+const temp = (v) => (v == null ? '—' : `${v} °C`);
+const bpm = (v) => (v == null ? '—' : `${v} bpm`);
+const address = (p) => [p.door_no, p.street, p.area, p.city, p.district, p.state, p.pin_code].filter(Boolean).join(', ') || '—';
+const mapsLink = (lat, lng) => `https://www.google.com/maps?q=${encodeURIComponent(lat)},${encodeURIComponent(lng)}`;
+const table = (heads, rows, empty = 'Nothing to show yet.') => (rows.length
+  ? html`<div class="table-wrap"><table><thead><tr>${heads.map((h) => html`<th>${h}</th>`)}</tr></thead><tbody>${rows}</tbody></table></div>`
+  : html`<div class="empty">${empty}</div>`);
+const debounce = (fn, ms = 300) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
+
+async function loadNotifications(background = true) {
+  if (!can('emergency.view')) return;
+  const data = await api('/notifications', { background });
+  App.notifications = data.notifications;
+  const c = $('#bellCount'); if (c) { c.textContent = data.unread; c.hidden = !data.unread; }
+  const s = $('#sos');
+  if (s) { s.style.display = data.activeAlerts ? 'inline-flex' : 'none'; $('b', s).textContent = data.activeAlerts; }
+}
+
+function toggleDrawer() {
+  const old = $('#drawer'); if (old) return old.remove();
+  const d = document.createElement('div'); d.id = 'drawer'; d.className = 'card';
+  set(d, html`<header><h2>Notifications</h2></header>${(App.notifications || []).map((n) =>
+    html`<div class="n">${n.message}<div class="small muted">${fmt(n.created_at)} ${source(n.is_simulated)}</div></div>`)}
+    ${!(App.notifications || []).length && html`<div class="empty">No notifications.</div>`}`);
+  document.body.append(d);
+  api('/notifications/read', { method: 'POST', body: {} }).then(() => loadNotifications(false)).catch(() => {});
+}
+
+function connectLive() {
+  const es = new EventSource('/api/events');
+  const reload = debounce(() => {
+    if ($('dialog[open]')) return reload();
+    loadNotifications().catch(() => {});
+    App.refresh?.(true)?.catch?.(() => {});
+  }, 700);
+  es.addEventListener('refresh', reload);
+  es.addEventListener('notification', (e) => {
+    const n = JSON.parse(e.data);
+    toast(n.message, n.type === 'EMERGENCY' ? 'alert' : 'ok');
+    reload();
+  });
+  // Safety net if the live connection drops, and to age out stale statuses.
+  setInterval(reload, 30000);
+}
+
+function idleLogout(minutes) {
+  let last = Date.now(); let pinged = Date.now();
+  const active = () => {
+    last = Date.now();
+    if (last - pinged > 60000) { pinged = last; api('/auth/keepalive', { method: 'POST', body: {} }).catch(() => {}); }
+  };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => addEventListener(ev, active, { passive: true }));
+  // Activity in any tab counts.
+  addEventListener('storage', (e) => { if (e.key === 'activity') last = Date.now(); });
+  setInterval(() => {
+    try { if (Date.now() - last < 15000) localStorage.setItem('activity', String(last)); } catch { /* optional */ }
+    if (Date.now() - last > minutes * 60000) logout('idle');
+  }, 10000);
+}
+
+async function logout(reason) {
+  await api('/auth/logout', { method: 'POST', body: {} }).catch(() => {});
+  nav.href = `/index.html${reason === 'idle' ? '#expired' : ''}`;
+}
+
+/* Every protected page calls page(title, permission, renderFn). */
+async function page(title, permission, start) {
+  const root = $('#app');
+  set(root, html`<div class="spinner" aria-label="Loading"></div>`);
+  try {
+    const me = await api('/auth/me');
+    Object.assign(App, { user: me.user, csrf: me.csrfToken, production: me.production });
+    idleLogout(me.idleMinutes);
+  } catch { nav.href = '/index.html'; return; }
+  const file = nav.pathname.split('/').pop() || 'dashboard.html';
+  const links = NAV.filter(([, , , p]) => !p || can(p));
+  set(root, html`<div class="shell">
+    <aside class="sidebar" id="sidebar"><div class="brand"><img src="${LOGO}" alt="">
+      <div><b>SmartCare</b><span>Hospital</span></div></div>
+      <nav aria-label="Main">${links.map(([href, label, ic]) => html`<a href="/${href}" class="${href === file ? 'active' : ''}">${icon(ic)}${label}</a>`)}</nav>
+    </aside>
+    <div class="main"><div class="topbar">
+      <button class="icon-btn" id="menuBtn" aria-label="Menu">${icon('menu')}</button><h2>${title}</h2><span class="spacer"></span>
+      <a class="sos" id="sos" href="/emergency.html">${icon('alert')}<b>0</b><span>active alert(s)</span></a>
+      ${can('emergency.view') && html`<button class="icon-btn" id="bell" aria-label="Notifications">${icon('bell')}<span class="count" id="bellCount" hidden></span></button>`}
+      <div class="user"><div class="avatar">${App.user.name.replace(/^(Dr\.|Nurse)\s+/, '')[0]}</div>
+        <div class="who"><b>${App.user.name}</b><div class="small muted">${App.user.role}</div></div></div>
+      <button class="icon-btn" id="logoutBtn" aria-label="Sign out" title="Sign out">${icon('logout')}</button>
+    </div><main class="content" id="content"><div class="spinner"></div></main></div></div>`);
+  $('#menuBtn').onclick = (e) => { e.stopPropagation(); document.body.classList.toggle('nav-open'); };
+  document.addEventListener('click', (e) => { if (!e.target.closest('#sidebar')) document.body.classList.remove('nav-open'); });
+  if ($('#bell')) $('#bell').onclick = toggleDrawer;
+  $('#logoutBtn').onclick = () => logout();
+  const content = $('#content');
+  if (permission && !can(permission)) { set(content, html`<div class="card empty"><h2>Access restricted</h2><p>Your role cannot view this page.</p></div>`); return; }
+  try { await start(content); } catch (e) { set(content, html`<div class="card empty">${e.message}</div>`); }
+  loadNotifications().catch(() => {});
+  connectLive();
+}
+</script>
+<script>// In-browser stand-in for the server, for the preview only.
+const nav = { pathname: '/dashboard.html', search: '', hash: '', origin: 'https://your-domain.example', href: '', reload() { go(this.pathname + this.search); } };
+const DB = {};
+const iso = (ago = 0) => new Date(Date.now() - ago).toISOString();
+const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const pad = (p, n) => p + String(n).padStart(3, '0');
+function seed() {
+  Object.assign(DB, { patients: [], appointments: [], readings: [], alerts: [], events: [], devices: [], notes: [], logs: [], seen: 0, loaded: true,
+    settings: { prototype_rules_enabled: 0, rule_temperature_max: 39, rule_heart_rate_min: 45, rule_heart_rate_max: 130, device_timeout_seconds: 60, reading_stale_minutes: 10 } });
+  DB.staff = [['DEMO-ADM', 'Demo Admin', 'demo.admin', 'ADMIN', 'Administration'], ['DEMO-DOC1', 'Dr. Meera Demo', 'demo.doctor', 'DOCTOR', 'Cardiology'],
+    ['DEMO-DOC2', 'Dr. Arjun Sample', 'demo.doctor2', 'DOCTOR', 'General Medicine'], ['DEMO-NUR', 'Nurse Kavya Demo', 'demo.nurse', 'NURSE', 'Emergency'],
+    ['DEMO-REC', 'Ravi Frontdesk Demo', 'demo.reception', 'RECEPTIONIST', 'Front Office']]
+    .map(([staff_code, name, e, role, department], i) => ({ id: i + 1, staff_code, name, email: `${e}@smartcare.example`, role, department, phone: null, active: 1, is_demo: 1 }));
+  [['Asha Example', 'Female', 54], ['Bharat Sample', 'Male', 61], ['Chitra Testcase', 'Female', 37], ['Deepak Placeholder', 'Male', 45], ['Esha Fictional', 'Female', 29],
+    ['Farhan Demo', 'Male', 72], ['Gita Mockwell', 'Female', 66], ['Harish Specimen', 'Male', 33], ['Indira Notreal', 'Female', 48], ['Jatin Prototype', 'Male', 24]]
+    .forEach(([full_name, gender, age], i) => DB.patients.push({ patient_code: pad('PAT', i + 1), full_name, gender, age, phone: `+00 00000 0${1000 + i}`, email: `patient${i + 1}@example.com`,
+      emergency_contact: `+00 00000 0${2000 + i}`, door_no: `${i + 1}A`, street: 'Sample Street', area: 'Demo Area', city: 'Exampleville', district: 'Demo District', state: 'Demo State', pin_code: '000000',
+      registration_date: day(-i * 3), status: i % 3 ? 'Outpatient' : 'Admitted', doctor_id: i % 2 ? 3 : 2, is_demo: 1, location: null }));
+  ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'Pending', 'Confirmed', 'Completed', 'Pending'].forEach((status, i) => DB.appointments.push({
+    appointment_code: pad('APT', i + 1), patient_code: pad('PAT', i + 1), doctor_id: i % 2 ? 3 : 2, department: i % 2 ? 'General Medicine' : 'Cardiology',
+    date: day(status === 'Completed' ? -i : i), time: `${String(9 + i).padStart(2, '0')}:30`, reason: 'SIMULATED DATA - routine review', status, notes: null, is_demo: 1 }));
+  for (let i = 0; i < 5; i++) {
+    const p = DB.patients[i];
+    DB.devices.push({ device_id: `DEMO-PICO${i + 1}`, name: `SIMULATED monitor ${i + 1}`, type: 'Raspberry Pi Pico W', patient_code: p.patient_code, last_seen: i === 4 ? null : iso(), last_temperature: null, last_heart_rate: null, credential: 'None', is_demo: 1 });
+    if (i === 4) continue;
+    for (let k = 23; k >= 0; k--) addReading(p, `DEMO-PICO${i + 1}`, +(36.6 + Math.sin((k + i) / 3) * 0.3).toFixed(1), Math.round(76 + i * 3 + Math.sin((k + i) / 2) * 6), i < 2 && k === 0 ? 'EMERGENCY' : 'NORMAL', k * 15000);
+  }
+}
+let seq = 0;
+function note(a, type, message) { DB.notes.unshift({ id: ++seq, type, message, patient_code: a.patient_code, is_simulated: 1, created_at: iso() }); }
+function addReading(p, device, temperature, heart, status, ago = 0, lat = null, lng = null) {
+  const r = { id: ++seq, patient_code: p.patient_code, device_code: device, temperature, heart_rate: heart, latitude: lat, longitude: lng, emergency_status: status, is_simulated: 1, recorded_at: iso(ago) };
+  DB.readings.push(r); if (DB.readings.length > 600) DB.readings.shift();
+  const d = DB.devices.find((x) => x.device_id === device);
+  if (d) Object.assign(d, { last_temperature: temperature, last_heart_rate: heart, last_seen: iso() });
+  if (lat != null) p.location = { latitude: lat, longitude: lng, reportedAt: r.recorded_at, simulated: true };
+  const s = DB.settings;
+  const rule = s.prototype_rules_enabled && ((temperature != null && temperature > s.rule_temperature_max) || (heart != null && (heart < s.rule_heart_rate_min || heart > s.rule_heart_rate_max)));
+  if ((status === 'EMERGENCY' || rule) && !DB.alerts.some((a) => a.patient_code === p.patient_code && a.status !== 'RESOLVED')) {
+    const a = { id: ++seq, patient_code: p.patient_code, device_code: device, status: 'ACTIVE', reason: status === 'EMERGENCY' ? 'SIMULATED DATA - emergency reported by device' : 'Prototype rule exceeded',
+      is_simulated: 1, created_at: r.recorded_at, last_reported_at: r.recorded_at, temperature, heart_rate: heart };
+    DB.alerts.unshift(a); DB.events.push({ alert: a.id, to_status: 'ACTIVE', staff_name: null, note: a.reason, created_at: a.created_at });
+    note(a, 'EMERGENCY', `[SIMULATED] Emergency alert: ${p.full_name} (${p.patient_code}).`);
+    return a;
+  }
+  return null;
+}
+const PERMS = {
+  'patients.view': 'ADMIN DOCTOR NURSE RECEPTIONIST', 'patients.write': 'ADMIN RECEPTIONIST', 'patients.delete': 'ADMIN', 'patients.assign': 'ADMIN',
+  'appointments.view': 'ADMIN DOCTOR RECEPTIONIST', 'appointments.manage': 'ADMIN RECEPTIONIST', 'appointments.update': 'ADMIN RECEPTIONIST DOCTOR',
+  'sensors.view': 'ADMIN DOCTOR NURSE', 'emergency.view': 'ADMIN DOCTOR NURSE', 'emergency.act': 'ADMIN NURSE', 'location.view': 'ADMIN DOCTOR NURSE',
+  'devices.manage': 'ADMIN', 'staff.manage': 'ADMIN', 'audit.view': 'ADMIN', 'system.manage': 'ADMIN',
+};
+let me = null;
+const allowed = (p) => PERMS[p].split(' ').includes(me.role);
+const need = (p) => { if (!allowed(p)) throw new Error('You do not have permission to do this.'); };
+const audit = (action, record) => DB.logs.unshift({ created_at: iso(), staff_code: me.staff_code, action, record, metadata: null });
+const mine = () => DB.patients.filter((p) => me.role !== 'DOCTOR' || p.doctor_id === me.id);
+const find = (code) => mine().find((p) => p.patient_code === code) || (() => { throw new Error('Patient not found.'); })();
+const docName = (id) => DB.staff.find((s) => s.id === id)?.name;
+function view(p) { const o = { ...p, doctor_name: docName(p.doctor_id) }; if (me.role === 'RECEPTIONIST') delete o.location; return o; }
+function monitoring(p) {
+  const reading = DB.readings.filter((r) => r.patient_code === p.patient_code).sort((a, b) => b.recorded_at.localeCompare(a.recorded_at))[0] || null;
+  const alert = DB.alerts.find((a) => a.patient_code === p.patient_code && a.status !== 'RESOLVED') || null;
+  const fresh = reading && Date.now() - Date.parse(reading.recorded_at) < DB.settings.reading_stale_minutes * 60000;
+  const d = DB.devices.find((x) => x.patient_code === p.patient_code);
+  return { state: alert ? 'EMERGENCY' : fresh && reading.emergency_status === 'NORMAL' ? 'NORMAL' : 'UNKNOWN', reading, alert, device: d ? { deviceId: d.device_id, status: conn(d) } : null };
+}
+const conn = (d) => (!d.last_seen ? 'Unknown' : Date.now() - Date.parse(d.last_seen) < DB.settings.device_timeout_seconds * 1000 ? 'Connected' : 'Disconnected');
+const join = (x) => { const p = DB.patients.find((q) => q.patient_code === x.patient_code); return { ...x, full_name: p.full_name, patient_name: p.full_name, emergency_contact: p.emergency_contact, is_demo_patient: p.is_demo }; };
+const visible = (list) => { const ok = new Set(mine().map((p) => p.patient_code)); return list.filter((x) => ok.has(x.patient_code)).map(join); };
+const has = (q, ...v) => !q || v.join(' ').toLowerCase().includes(q.toLowerCase());
+const newKey = () => 'preview-only_' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+
+function handle(method, path, q, b) {
+  let m;
+  if (path === '/auth/me') return { user: { staffCode: me.staff_code, name: me.name, email: me.email, role: me.role, department: me.department, permissions: Object.keys(PERMS).filter(allowed) }, csrfToken: 'preview', idleMinutes: 15 };
+  if (path.startsWith('/auth/')) { if (path === '/auth/change-password') throw new Error('Password changes are turned off in this preview.'); return { success: true }; }
+  if (path === '/notifications') {
+    if (!allowed('emergency.view')) return { notifications: [], unread: 0 };
+    const n = visible(DB.notes);
+    return { notifications: n.slice(0, 30), unread: n.filter((x) => x.id > DB.seen).length, activeAlerts: visible(DB.alerts).filter((a) => a.status !== 'RESOLVED').length };
+  }
+  if (path === '/notifications/read') { DB.seen = seq; return {}; }
+  if (path === '/dashboard') {
+    const ps = mine(); const out = { stats: { patients: ps.length } }; const s = out.stats;
+    if (allowed('appointments.view')) {
+      const a = DB.appointments.filter((x) => me.role !== 'DOCTOR' || x.doctor_id === me.id);
+      Object.assign(s, { appointments: a.length, pending: a.filter((x) => x.status === 'Pending').length, completed: a.filter((x) => x.status === 'Completed').length });
+      out.recentAppointments = a.slice(-6).reverse().map(join);
+    }
+    if (me.role === 'ADMIN' || me.role === 'RECEPTIONIST') out.recentPatients = ps.slice(-6).reverse();
+    if (allowed('emergency.view')) {
+      s.normal = ps.filter((p) => monitoring(p).state === 'NORMAL').length;
+      out.activeAlerts = visible(DB.alerts).filter((a) => a.status !== 'RESOLVED'); s.activeAlerts = out.activeAlerts.length;
+      out.latestReadings = visible([...DB.readings].sort((a, c) => c.recorded_at.localeCompare(a.recorded_at)).slice(0, 40)).slice(0, 8);
+      out.notifications = visible(DB.notes).slice(0, 8);
+    }
+    if (me.role === 'ADMIN') {
+      Object.assign(s, { staff: DB.staff.filter((x) => x.active).length, doctors: DB.staff.filter((x) => x.role === 'DOCTOR' && x.active).length,
+        connected: DB.devices.filter((d) => conn(d) === 'Connected').length, disconnected: DB.devices.filter((d) => conn(d) === 'Disconnected').length });
+      out.recentDevices = DB.devices.filter((d) => d.last_seen).slice(0, 5).map((d) => ({ ...d, status: conn(d) }));
+    }
+    return out;
+  }
+  if (path === '/patients' && method === 'GET') {
+    need('patients.view');
+    return { patients: mine().filter((p) => has(q.q, p.patient_code, p.full_name) && (!q.gender || p.gender === q.gender) && (!q.status || p.status === q.status) && (!q.doctorId || String(p.doctor_id) === q.doctorId)).reverse().map(view) };
+  }
+  if (path === '/patients') {
+    need('patients.write');
+    for (const k of ['full_name', 'age', 'phone', 'emergency_contact', 'city']) if (!String(b[k] ?? '').trim()) throw new Error(`${k.replace('_', ' ')} is required.`);
+    DB.next = (DB.next || DB.patients.length) + 1;
+    const p = { ...b, age: Number(b.age), doctor_id: Number(b.doctor_id) || null, patient_code: pad('PAT', DB.next), status: b.status || 'Active', is_demo: 0, location: null };
+    DB.patients.push(p); audit('PATIENT_REGISTERED', p.patient_code); return { patientId: p.patient_code };
+  }
+  if ((m = path.match(/^\/patients\/(.+)$/))) {
+    const p = find(decodeURIComponent(m[1]));
+    if (method === 'GET') {
+      const out = { patient: view(p) };
+      if (allowed('appointments.view')) out.appointments = DB.appointments.filter((a) => a.patient_code === p.patient_code).map((a) => ({ ...a, doctor_name: docName(a.doctor_id) }));
+      if (allowed('emergency.view')) { out.alerts = DB.alerts.filter((a) => a.patient_code === p.patient_code); out.monitoring = monitoring(p); }
+      return out;
+    }
+    if (method === 'PUT') { need('patients.write'); Object.assign(p, b, { age: Number(b.age), doctor_id: b.doctor_id === undefined ? p.doctor_id : Number(b.doctor_id) || null }); audit('PATIENT_UPDATED', p.patient_code); return {}; }
+    need('patients.delete');
+    if (DB.alerts.some((a) => a.patient_code === p.patient_code && a.status !== 'RESOLVED')) throw new Error("Resolve this patient's open emergency alert before deleting.");
+    DB.next = DB.next || DB.patients.length;
+    DB.patients.splice(DB.patients.indexOf(p), 1);
+    for (const k of ['appointments', 'readings', 'alerts', 'notes']) DB[k] = DB[k].filter((x) => x.patient_code !== p.patient_code);
+    DB.devices.forEach((d) => { if (d.patient_code === p.patient_code) d.patient_code = null; });
+    audit('PATIENT_DELETED', p.patient_code); return {};
+  }
+  if (path === '/staff/doctors') return { doctors: DB.staff.filter((s) => s.role === 'DOCTOR' && s.active) };
+  if (path === '/staff' && method === 'GET') { need('staff.manage'); return { staff: DB.staff }; }
+  if (path === '/staff') { need('staff.manage'); const { password, ...s } = b; if (!s.staff_code || !s.name || !s.email) throw new Error('Staff ID, name and email are required.'); DB.staff.push({ ...s, id: ++seq + 100, active: 1 }); audit('STAFF_CREATED', s.staff_code); return {}; }
+  if ((m = path.match(/^\/staff\/(\d+)$/))) {
+    need('staff.manage'); const s = DB.staff.find((x) => String(x.id) === m[1]); const { password, ...rest } = b;
+    if (s.id === me.id && (rest.role !== 'ADMIN' || rest.active === '0')) throw new Error('You cannot remove your own administrator access.');
+    Object.assign(s, rest, { active: Number(rest.active ?? s.active) }); audit('STAFF_UPDATED', s.staff_code); return {};
+  }
+  if (path === '/appointments' && method === 'GET') {
+    need('appointments.view');
+    return { appointments: DB.appointments.filter((a) => me.role !== 'DOCTOR' || a.doctor_id === me.id).map((a) => ({ ...join(a), doctor_name: docName(a.doctor_id) }))
+      .filter((a) => has(q.q, a.appointment_code, a.patient_code, a.patient_name, a.reason) && (!q.date || a.date === q.date) && (!q.status || a.status === q.status) && (!q.doctorId || String(a.doctor_id) === q.doctorId))
+      .sort((a, c) => (c.date + c.time).localeCompare(a.date + a.time)) };
+  }
+  if (path.startsWith('/appointments')) {
+    const code = path.split('/')[2];
+    const a = code && DB.appointments.find((x) => x.appointment_code === code);
+    need(a ? 'appointments.update' : 'appointments.manage');
+    const next = { ...a, ...b, doctor_id: Number(b.doctor_id ?? a?.doctor_id) };
+    if (!a && (!b.patientId || !next.doctor_id || !b.department || !b.date || !b.time || !b.reason)) throw new Error('Please fill in all required fields.');
+    if (['Pending', 'Confirmed'].includes(next.status || 'Pending') && DB.appointments.some((x) => x !== a && x.doctor_id === next.doctor_id && x.date === next.date && x.time === next.time && ['Pending', 'Confirmed'].includes(x.status))) throw new Error('This doctor already has an appointment at that time.');
+    if (a) { Object.assign(a, next); audit('APPOINTMENT_UPDATED', code); return {}; }
+    DB.appointments.push({ ...next, patient_code: b.patientId, status: b.status || 'Pending', appointment_code: pad('APT', DB.appointments.length + 1) });
+    audit('APPOINTMENT_CREATED', pad('APT', DB.appointments.length)); return {};
+  }
+  if (path === '/emergency/monitor') {
+    need('emergency.view'); const rank = { EMERGENCY: 0, NORMAL: 1, UNKNOWN: 2 };
+    return { prototypeRules: !!DB.settings.prototype_rules_enabled, patients: mine().map((p) => ({ ...view(p), monitoring: monitoring(p) })).sort((a, c) => rank[a.monitoring.state] - rank[c.monitoring.state] || a.full_name.localeCompare(c.full_name)) };
+  }
+  if (path === '/emergency/alerts') { need('emergency.view'); return { alerts: visible(DB.alerts).filter((a) => has(q.q, a.patient_code, a.full_name) && (!q.status || a.status === q.status) && (!q.simulated || String(a.is_simulated) === q.simulated)) }; }
+  if ((m = path.match(/^\/emergency\/alerts\/(\d+)(?:\/(acknowledge|resolve))?$/))) {
+    need('emergency.view'); const a = DB.alerts.find((x) => String(x.id) === m[1]);
+    if (!a) throw new Error('Alert not found.');
+    if (!m[2]) return { alert: join(a), events: DB.events.filter((e) => e.alert === a.id), readings: DB.readings.filter((r) => r.patient_code === a.patient_code).slice(-8).reverse() };
+    need('emergency.act'); const to = m[2] === 'resolve' ? 'RESOLVED' : 'ACKNOWLEDGED';
+    a.status = to; a[to === 'RESOLVED' ? 'resolved_name' : 'acknowledged_name'] = me.name;
+    DB.events.push({ alert: a.id, to_status: to, staff_name: me.name, note: b.note, created_at: iso() });
+    note(a, to, `[SIMULATED] Alert for ${a.patient_code} ${to.toLowerCase()} by ${me.name}.`); audit(`EMERGENCY_${to}`, `ALERT-${a.id}`); return {};
+  }
+  if (path === '/sensors/history') {
+    need('sensors.view');
+    return { readings: visible(DB.readings).filter((r) => (!q.patientId || r.patient_code === q.patientId) && (!q.deviceId || r.device_code === q.deviceId) && (!q.from || r.recorded_at >= q.from) && (!q.to || r.recorded_at <= q.to) && (!q.simulated || String(r.is_simulated) === q.simulated)).sort((a, c) => c.recorded_at.localeCompare(a.recorded_at)).slice(0, 200) };
+  }
+  if (path === '/sensors/locations') {
+    need('location.view');
+    return { locations: mine().map((p) => ({ ...p, last_latitude: p.location?.latitude ?? null, last_longitude: p.location?.longitude ?? null, last_location_at: p.location?.reportedAt, last_location_simulated: 1, emergency: DB.alerts.some((a) => a.patient_code === p.patient_code && a.status !== 'RESOLVED') })) };
+  }
+  if (path.startsWith('/devices')) {
+    need('devices.manage'); const [, , id, action] = path.split('/');
+    const d = id && DB.devices.find((x) => x.device_id === decodeURIComponent(id));
+    if (!id && method === 'GET') return { devices: DB.devices.map((x) => ({ ...x, status: conn(x), patient_name: DB.patients.find((p) => p.patient_code === x.patient_code)?.full_name })) };
+    if (!id) {
+      if (!b.deviceId || !b.name) throw new Error('Device ID and name are required.');
+      if (DB.devices.some((x) => x.device_id === b.deviceId)) throw new Error('Device ID already exists.');
+      DB.devices.push({ device_id: b.deviceId, name: b.name, type: b.type, patient_code: b.patientId || null, last_seen: null, credential: 'Issued' });
+      audit('DEVICE_REGISTERED', b.deviceId); return { apiKey: newKey() };
+    }
+    if (action === 'history') return { history: d.last_seen ? [{ created_at: d.last_seen, kind: 'sensor-data (simulated)', ip: 'preview' }] : [] };
+    if (action === 'revoke') { d.credential = 'Revoked'; audit('DEVICE_CREDENTIALS_REVOKED', id); return {}; }
+    if (action === 'new-key') { d.credential = 'Issued'; audit('DEVICE_CREDENTIALS_ISSUED', id); return { apiKey: newKey() }; }
+    Object.assign(d, { name: b.name, type: b.type, patient_code: b.patientId || null }); audit('DEVICE_ASSIGNED', id); return {};
+  }
+  if (path === '/audit-logs') { need('audit.view'); return { logs: DB.logs.filter((l) => has(q.q, l.action, l.staff_code, l.record)) }; }
+  if (path === '/settings') {
+    need('system.manage');
+    if (method === 'PUT') { for (const k in b) DB.settings[k] = Number(b[k]); audit('SETTINGS_UPDATED'); return {}; }
+    return { settings: DB.settings, publicUrl: '', production: false, demoLoaded: DB.loaded, provisioningEnabled: false, demoAccounts: DB.staff.filter((s) => s.is_demo).map((s) => ({ staffId: s.staff_code, email: s.email, role: s.role })) };
+  }
+  if (path === '/demo/load') { if (DB.loaded) throw new Error('Demo data is already loaded.'); seed(); return {}; }
+  if (path === '/demo/clear') {
+    const keep = DB.patients.filter((p) => !p.is_demo);
+    DB.patients = keep; DB.appointments = DB.appointments.filter((a) => !a.is_demo); DB.readings = []; DB.alerts = []; DB.notes = []; DB.devices = DB.devices.filter((d) => !d.is_demo); DB.loaded = false; return { keptPatients: [] };
+  }
+  if (path === '/simulate') {
+    need('system.manage'); const p = find(b.patientId);
+    if ((b.latitude === null) !== (b.longitude === null)) throw new Error('Enter both latitude and longitude, or neither.');
+    if (b.latitude !== null && (Math.abs(b.latitude) > 90 || Math.abs(b.longitude) > 180)) throw new Error('Coordinates are out of range.');
+    const a = addReading(p, 'SIMULATOR', b.temperature, b.heartRate, b.emergencyStatus, 0, b.latitude, b.longitude);
+    if (a) toast(`[SIMULATED] Emergency alert: ${p.full_name}`, 'alert');
+    return {};
+  }
+  throw new Error('Not available in this preview.');
+}
+
+api = async (path, { method = 'GET', body = {} } = {}) => {
+  const url = new URL(path, 'https://preview.invalid');
+  const data = handle(method, url.pathname, Object.fromEntries(url.searchParams), body);
+  return JSON.parse(JSON.stringify(data));
+};
+connectLive = () => {};
+idleLogout = () => {};
+logout = async () => { me = null; showLogin(); };
+if (window.L) L.tileLayer = () => ({ addTo() { return this; } });
+</script>
+<script>const PAGES={dashboard() {
+
+page('Dashboard', null, async (root) => {
+  const stat = (label, value, ic, tone = '') => value === undefined ? '' :
+    html`<div class="card stat ${tone}"><div class="ico">${icon(ic)}</div><div><b>${value}</b><span>${label}</span></div></div>`;
+  const titles = { ADMIN: 'Administrator dashboard', DOCTOR: 'Doctor dashboard', NURSE: 'Nurse dashboard', RECEPTIONIST: 'Reception dashboard' };
+  const card = (title, link, body) => html`<section class="card"><header><h2>${title}</h2>${link && html`<a href="${link}">View all</a>`}</header>${body}</section>`;
+
+  App.refresh = async (background) => {
+    const d = await api('/dashboard', { background });
+    const s = d.stats; const role = App.user.role;
+    const now = new Date();
+    const quick = [
+      can('patients.write') && ['Register patient', 'Add a new patient record', '/patient-register.html', 'add'],
+      can('patients.view') && ['View patients', 'Search and manage records', '/patients.html', 'patients'],
+      can('appointments.view') && ['Appointments', 'Schedule and track visits', '/appointments.html', 'calendar'],
+      can('emergency.view') && ['Emergency monitor', 'Live alerts and vitals', '/emergency.html', 'alert'],
+      can('sensors.view') && ['Sensor history', 'Temperature & heart trends', '/sensor-history.html', 'pulse'],
+      can('devices.manage') && ['Devices', 'Register and monitor devices', '/devices.html', 'device'],
+    ].filter(Boolean).slice(0, 6);
+    set(root, html`
+      <div class="hero"><div>
+        <h1>Welcome back, ${App.user.name}</h1>
+        <p>${titles[role]} - SmartCare command center</p>
+        <div class="hero-meta">
+          <span class="pill">${icon('calendar')} ${now.toLocaleDateString([], { dateStyle: 'full' })}</span>
+          <span class="pill">${icon('pulse')} ${now.toLocaleTimeString([], { timeStyle: 'short' })}</span>
+          <span class="pill">${icon('check')} Admin-only secure login</span>
+        </div>
+      </div>
+        ${can('patients.write') ? html`<a class="btn" href="/patient-register.html">${icon('add')}Register patient</a>`
+          : html`<a class="btn" href="/emergency.html">${icon('pulse')}Open live monitor</a>`}</div>
+      <div class="status-strip">
+        <span class="status-chip"><span class="dot ${s.activeAlerts ? 'danger' : ''}"></span>${s.activeAlerts || 0} active alert(s)</span>
+        <span class="status-chip"><span class="dot"></span>${s.connected ?? 0} device(s) connected</span>
+        <span class="status-chip"><span class="dot warn"></span>${s.pending ?? 0} pending appointment(s)</span>
+      </div>
+      <section class="card"><header><h2>Quick actions</h2><span class="small muted">Common tasks in one click</span></header>
+        <div class="quick-grid">${quick.map(([t,d,href,ic]) => html`<a class="quick" href="${href}"><div class="ico">${icon(ic)}</div><div><b>${t}</b><span>${d}</span></div></a>`)}</div>
+      </section>
+      <div class="stats">
+        ${stat(role === 'DOCTOR' ? 'My patients' : 'Registered patients', s.patients, 'patients')}
+        ${stat('Active emergency alerts', s.activeAlerts, 'alert', s.activeAlerts ? 'red' : 'grey')}
+        ${stat('Normal patients', s.normal, 'check', 'green')}
+        ${stat('Staff members', s.staff, 'staff')}${stat('Doctors', s.doctors, 'user')}
+        ${stat('Appointments', s.appointments, 'calendar')}${stat('Pending', s.pending, 'history', 'orange')}
+        ${stat('Completed', s.completed, 'check', 'green')}
+        ${stat('Connected devices', s.connected, 'wifi', 'green')}${stat('Disconnected devices', s.disconnected, 'device', 'grey')}
+      </div>
+      <div class="cols">
+        ${d.activeAlerts && card('Active emergency alerts', '/emergency.html', table(['Patient', 'Status', 'Reported', 'Source'],
+          d.activeAlerts.map((a) => html`<tr class="emergency"><td><a href="/patient-profile.html?id=${a.patient_code}"><b>${a.full_name}</b></a><div class="small muted">${a.patient_code}</div></td>
+            <td>${badge(a.status)}</td><td>${fmt(a.created_at)}</td><td>${source(a.is_simulated)}</td></tr>`), 'No active alerts.'))}
+        ${d.latestReadings && card('Latest sensor readings', '/sensor-history.html', table(['Patient', 'Temp', 'Heart rate', 'Time', 'Source'],
+          d.latestReadings.map((r) => html`<tr><td>${r.full_name}</td><td class="nowrap">${temp(r.temperature)}</td><td class="nowrap">${bpm(r.heart_rate)}</td>
+            <td>${fmt(r.recorded_at)}</td><td>${source(r.is_simulated)}</td></tr>`)))}
+        ${d.recentPatients && card('Recent registrations', '/patients.html', table(['Patient', 'Age / gender', 'Registered'],
+          d.recentPatients.map((p) => html`<tr><td><a href="/patient-profile.html?id=${p.patient_code}">${p.full_name}</a> ${demoTag(p.is_demo)}<div class="small muted">${p.patient_code}</div></td>
+            <td>${p.age} · ${p.gender}</td><td>${p.registration_date}</td></tr>`)))}
+        ${d.recentAppointments && card('Recent appointments', '/appointments.html', table(['Patient', 'Department', 'When', 'Status'],
+          d.recentAppointments.map((a) => html`<tr><td>${a.full_name}<div class="small muted">${a.appointment_code}</div></td>
+            <td>${a.department}</td><td>${a.date} ${a.time}</td><td>${badge(a.status)}</td></tr>`)))}
+        ${d.recentDevices && card('Recently connected devices', '/devices.html', table(['Device', 'Status', 'Last contact'],
+          d.recentDevices.map((x) => html`<tr><td><b>${x.device_id}</b> ${demoTag(x.is_demo)}</td><td>${badge(x.status)}</td><td>${fmt(x.last_seen)}</td></tr>`)))}
+        ${d.notifications && card('Emergency notification history', '/emergency-history.html', table(['Notification', 'Time'],
+          d.notifications.map((n) => html`<tr><td>${n.message}</td><td>${fmt(n.created_at)}</td></tr>`)))}
+      </div>`);
+  };
+  await App.refresh();
+});
+
+},patients() {
+
+const GENDERS = ['Female', 'Male', 'Other'];
+const STATUSES = ['Active', 'Admitted', 'Outpatient', 'Discharged'];
+const getDoctors = async () => can('patients.assign') ? (await api('/staff/doctors')).doctors : [];
+
+function patientFields(p = {}, doctors = []) {
+  const f = (n, l, o = {}) => field(n, l, { value: p[n], ...o });
+  const phone = 'pattern="\\+?[0-9 \\(\\)\\-]{7,20}" inputmode="tel"';
+  return html`<div class="grid-form">
+    <h3 class="full">Personal information</h3>
+    ${f('full_name', 'Full name', { required: true })}${f('age', 'Age', { type: 'number', required: true, attrs: 'min="0" max="130"' })}
+    ${f('gender', 'Gender', { options: GENDERS, required: true })}${f('phone', 'Phone number', { required: true, attrs: phone })}
+    ${f('email', 'Email', { type: 'email' })}${f('emergency_contact', 'Emergency contact number', { required: true, attrs: phone })}
+    <h3 class="full">Permanent address</h3>
+    ${f('door_no', 'Door number')}${f('street', 'Street')}${f('area', 'Area')}${f('city', 'City', { required: true })}
+    ${f('district', 'District')}${f('state', 'State')}${f('pin_code', 'PIN code')}
+    <h3 class="full">Hospital information</h3>
+    ${can('patients.assign') && field('doctor_id', 'Assigned doctor', { value: p.doctor_id, options: [['', 'Not assigned'], ...doctors.map((d) => [d.id, `${d.name} — ${d.department || ''}`])] })}
+    ${f('registration_date', 'Registration date', { type: 'date', value: p.registration_date || new Date().toLocaleDateString('en-CA') })}
+    ${f('status', 'Patient status', { options: STATUSES })}
+  </div>`;
+}
+
+async function editPatient(p, done) {
+  const doctors = await getDoctors();
+  modal({ title: `Edit ${p.patient_code}`, submit: 'Save changes', cancel: 'Cancel', body: patientFields(p, doctors),
+    onSubmit: async (b) => { await api(`/patients/${p.patient_code}`, { method: 'PUT', body: b }); toast('Patient updated.'); await done(); } });
+}
+const deletePatient = (p, done) => confirmBox('Delete patient', `Delete ${p.full_name} (${p.patient_code})? Open appointments are cancelled. History is kept for audit.`,
+  async () => { await api(`/patients/${p.patient_code}`, { method: 'DELETE', body: {} }); toast('Patient deleted.'); await done(); });
+
+const pages = {
+  async list(root) {
+    const doctors = await getDoctors();
+    set(root, html`<div class="page-head"><div><h1>Patients</h1><p class="muted">Search, filter and open patient records.</p></div>
+      ${can('patients.write') && html`<a class="btn" href="/patient-register.html">${icon('add')}Register patient</a>`}</div>
+      <section class="card"><form class="filters" id="filters">
+        <input class="grow" name="q" placeholder="Search by patient ID or name" aria-label="Search">
+        <select name="gender" aria-label="Gender"><option value="">All genders</option>${GENDERS.map((g) => html`<option>${g}</option>`)}</select>
+        <select name="status" aria-label="Status"><option value="">All statuses</option>${STATUSES.map((g) => html`<option>${g}</option>`)}</select>
+        ${can('patients.assign') && html`<select name="doctorId" aria-label="Doctor"><option value="">All doctors</option>${doctors.map((d) => html`<option value="${d.id}">${d.name}</option>`)}</select>`}
+      </form></section><section class="card" id="list"></section>`);
+    const form = $('#filters');
+    App.refresh = async (background) => {
+      const { patients } = await api(`/patients?${new URLSearchParams(formData(form))}`, { background });
+      set($('#list'), table(['Patient ID', 'Name', 'Age / gender', 'Phone', 'City', 'Doctor', 'Status', ''], patients.map((p) => html`<tr>
+        <td><b>${p.patient_code}</b></td><td><a href="/patient-profile.html?id=${p.patient_code}">${p.full_name}</a> ${demoTag(p.is_demo)}</td>
+        <td class="nowrap">${p.age} · ${p.gender}</td><td class="nowrap">${p.phone}</td><td>${p.city}</td><td>${p.doctor_name || '—'}</td><td>${badge(p.status)}</td>
+        <td class="nowrap"><a class="btn ghost sm" href="/patient-profile.html?id=${p.patient_code}">View</a>
+        ${can('patients.write') && html`<button class="btn ghost sm" data-edit="${p.patient_code}">Edit</button>`}
+        ${can('patients.delete') && html`<button class="btn danger sm" data-del="${p.patient_code}">Delete</button>`}</td></tr>`), 'No matching patients.'));
+      $('#list').onclick = (e) => {
+        const { edit, del } = e.target.dataset;
+        const p = patients.find((x) => x.patient_code === (edit || del));
+        if (edit) editPatient(p, App.refresh); else if (del) deletePatient(p, App.refresh);
+      };
+    };
+    form.oninput = debounce(() => App.refresh().catch((e) => toast(e.message, 'error')));
+    form.onsubmit = (e) => e.preventDefault();
+    await App.refresh();
+  },
+
+  async register(root) {
+    const doctors = await getDoctors();
+    set(root, html`<div><h1>Register patient</h1><p class="muted">The patient ID is generated automatically.</p></div>
+      <form class="card" id="reg">${patientFields({}, doctors)}<p style="margin-top:18px" class="row"><button class="btn">${icon('check')}Register patient</button>
+      <button type="reset" class="btn ghost">Clear form</button></p></form>`);
+    $('#reg').onsubmit = async (e) => {
+      e.preventDefault();
+      e.submitter.disabled = true;
+      try {
+        const r = await api('/patients', { method: 'POST', body: formData(e.target) });
+        nav.href = `/patient-profile.html?id=${r.patientId}&new=1`;
+      } catch (err) { toast(err.message, 'error'); e.submitter.disabled = false; }
+    };
+  },
+
+  async profile(root) {
+    const params = new URLSearchParams(nav.search);
+    const id = encodeURIComponent(params.get('id') || '');
+    if (params.get('new')) toast(`Registered successfully. Patient ID: ${params.get('id')}`);
+    App.refresh = async (background) => {
+      const { patient: p, appointments, alerts, monitoring: m } = await api(`/patients/${id}`, { background });
+      const info = (pairs) => html`<dl>${pairs.map(([k, v]) => html`<dt>${k}</dt><dd>${v || '—'}</dd>`)}</dl>`;
+      set(root, html`<div class="hero"><div><h1>${p.full_name}</h1><p>${p.patient_code} · ${p.age} years · ${p.gender} ${demoTag(p.is_demo)}</p></div>
+        <div class="row">${m && badge(m.state)}${can('patients.write') && html`<button class="btn" id="edit">Edit details</button>`}</div></div>
+        <div class="cols">
+          <section class="card"><header><h2>Personal information</h2>${badge(p.status)}</header>${info([['Phone', p.phone], ['Email', p.email], ['Emergency contact', p.emergency_contact], ['Assigned doctor', p.doctor_name], ['Registered on', p.registration_date]])}</section>
+          <section class="card"><header><h2>Permanent registered address</h2></header><p>${address(p)}</p><p class="small muted">This is the home address on file, not a live location.</p></section>
+          ${m && html`<section class="card"><header><h2>Latest reading</h2>${m.reading && source(m.reading.is_simulated)}</header>
+            ${m.reading ? info([['Temperature', temp(m.reading.temperature)], ['Heart rate', bpm(m.reading.heart_rate)], ['Recorded', fmt(m.reading.recorded_at)], ['Device', m.reading.device_code]]) : html`<div class="empty">No sensor information.</div>`}
+            <p><a href="/sensor-history.html?patient=${p.patient_code}">Open sensor history</a></p></section>`}
+          ${can('location.view') && html`<section class="card"><header><h2>Latest reported location</h2>${p.location && source(p.location.simulated)}</header>
+            ${p.location ? html`${info([['Latitude', p.location.latitude], ['Longitude', p.location.longitude], ['Reported', fmt(p.location.reportedAt)]])}
+              <p><a href="${mapsLink(p.location.latitude, p.location.longitude)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></p>` : html`<div class="empty">Location unavailable</div>`}</section>`}
+        </div>
+        ${appointments && html`<section class="card"><header><h2>Appointment history</h2></header>${table(['ID', 'Date', 'Time', 'Doctor', 'Department', 'Reason', 'Status'],
+          appointments.map((a) => html`<tr><td>${a.appointment_code}</td><td>${a.date}</td><td>${a.time}</td><td>${a.doctor_name || '—'}</td><td>${a.department}</td><td>${a.reason}</td><td>${badge(a.status)}</td></tr>`))}</section>`}
+        ${alerts && html`<section class="card"><header><h2>Emergency history</h2></header>${table(['Raised', 'Status', 'Reason', 'Source'],
+          alerts.map((a) => html`<tr><td>${fmt(a.created_at)}</td><td>${badge(a.status)}</td><td>${a.reason}</td><td>${source(a.is_simulated)}</td></tr>`), 'No emergency alerts.')}</section>`}`);
+      if ($('#edit')) $('#edit').onclick = () => editPatient(p, App.refresh);
+    };
+    await App.refresh();
+  },
+};
+const kind = document.body.dataset.view;
+page({ list: 'Patient management', register: 'Patient registration', profile: 'Patient profile' }[kind],
+  kind === 'register' ? 'patients.write' : 'patients.view', pages[kind]);
+
+},appointments() {
+
+page('Appointment management', 'appointments.view', async (root) => {
+  const STATUS = ['Pending', 'Confirmed', 'Completed', 'Cancelled'];
+  const doctors = App.user.role === 'DOCTOR' ? [] : (await api('/staff/doctors')).doctors;
+  const manage = can('appointments.manage');
+  set(root, html`<div class="page-head"><div><h1>Appointments</h1><p class="muted">Schedule and track visits.</p></div>
+    ${manage && html`<button class="btn" id="new">${icon('calendar')}New appointment</button>`}</div>
+    <section class="card"><form class="filters" id="filters"><input class="grow" name="q" placeholder="Search ID, patient or reason" aria-label="Search">
+      <input type="date" name="date" aria-label="Date">
+      ${!!doctors.length && html`<select name="doctorId" aria-label="Doctor"><option value="">All doctors</option>${doctors.map((d) => html`<option value="${d.id}">${d.name}</option>`)}</select>`}
+      <select name="status" aria-label="Status"><option value="">All statuses</option>${STATUS.map((s) => html`<option>${s}</option>`)}</select>
+      <button type="reset" class="btn ghost">Reset</button></form></section><section class="card" id="list"></section>`);
+  const form = $('#filters');
+
+  async function open(a) {
+    const patients = manage && !a ? (await api('/patients')).patients : [];
+    const full = manage;
+    const f = (n, l, o = {}) => field(n, l, { value: a?.[n], ...o });
+    modal({
+      title: a ? `Update ${a.appointment_code}` : 'New appointment', submit: 'Save', cancel: 'Cancel',
+      body: html`<div class="grid-form">
+        ${a ? html`<p class="full"><b>${a.patient_name}</b> · ${a.patient_code}</p>` : field('patientId', 'Patient', { required: true, full: true, options: [['', 'Select patient'], ...patients.map((p) => [p.patient_code, `${p.patient_code} — ${p.full_name}`])] })}
+        ${full && html`${f('doctor_id', 'Assigned doctor', { required: true, options: [['', 'Select doctor'], ...doctors.map((d) => [d.id, d.name])] })}
+          ${f('department', 'Department', { required: true })}${f('date', 'Date', { type: 'date', required: true })}${f('time', 'Time', { type: 'time', required: true })}
+          ${f('reason', 'Reason for appointment', { type: 'textarea', required: true, full: true })}`}
+        ${f('status', 'Status', { options: STATUS })}${f('notes', 'Notes', { type: 'textarea', full: true })}</div>`,
+      onSubmit: async (b) => {
+        await api(a ? `/appointments/${a.appointment_code}` : '/appointments', { method: a ? 'PUT' : 'POST', body: b });
+        toast(a ? 'Appointment updated.' : 'Appointment created.'); await App.refresh();
+      },
+    });
+  }
+
+  App.refresh = async (background) => {
+    const { appointments } = await api(`/appointments?${new URLSearchParams(formData(form))}`, { background });
+    set($('#list'), table(['ID', 'Patient', 'Doctor', 'Department', 'Date', 'Time', 'Reason', 'Status', ''], appointments.map((a) => html`<tr>
+      <td><b>${a.appointment_code}</b></td><td>${a.patient_name} ${demoTag(a.is_demo)}<div class="small muted">${a.patient_code}</div></td><td>${a.doctor_name || '—'}</td>
+      <td>${a.department}</td><td class="nowrap">${a.date}</td><td>${a.time}</td><td>${a.reason}</td><td>${badge(a.status)}</td>
+      <td class="nowrap"><button class="btn ghost sm" data-edit="${a.appointment_code}">${manage ? 'Edit' : 'Update'}</button>
+      ${manage && a.status !== 'Cancelled' && html`<button class="btn danger sm" data-cancel="${a.appointment_code}">Cancel</button>`}</td></tr>`), 'No matching appointments.'));
+    $('#list').onclick = (e) => {
+      const { edit, cancel } = e.target.dataset;
+      if (edit) open(appointments.find((x) => x.appointment_code === edit));
+      if (cancel) confirmBox('Cancel appointment', `Cancel ${cancel}?`, async () => {
+        await api(`/appointments/${cancel}`, { method: 'PUT', body: { status: 'Cancelled' } }); toast('Appointment cancelled.'); await App.refresh();
+      });
+    };
+  };
+  const reload = () => App.refresh().catch((e) => toast(e.message, 'error'));
+  form.oninput = debounce(reload);
+  form.onreset = () => setTimeout(reload);
+  form.onsubmit = (e) => e.preventDefault();
+  if ($('#new')) $('#new').onclick = () => open();
+  await App.refresh();
+});
+
+},emergency() {
+
+const view = document.body.dataset.view;
+
+function alertAction(id, action, done) {
+  const resolve = action === 'resolve';
+  modal({ title: resolve ? 'Resolve alert' : 'Acknowledge alert', submit: resolve ? 'Resolve' : 'Acknowledge', cancel: 'Cancel',
+    body: field('note', 'Note (optional)', { type: 'textarea' }),
+    onSubmit: async (b) => { await api(`/emergency/alerts/${id}/${action}`, { method: 'POST', body: b }); toast(`Alert ${resolve ? 'resolved' : 'acknowledged'}.`); await done(); } });
+}
+const buttons = (a) => html`<button class="btn ghost sm" data-view="${a.id}">Details</button>
+  ${can('emergency.act') && a.status === 'ACTIVE' && html`<button class="btn sm" data-ack="${a.id}">Acknowledge</button>`}
+  ${can('emergency.act') && a.status !== 'RESOLVED' && html`<button class="btn danger sm" data-res="${a.id}">Resolve</button>`}`;
+
+async function details(id) {
+  const { alert: a, events, readings } = await api(`/emergency/alerts/${id}`);
+  modal({ title: `Alert ${a.id} · ${a.full_name}`, body: html`
+    <p class="row">${badge(a.status)} ${source(a.is_simulated)}</p>
+    <dl style="margin:12px 0"><dt>Patient ID</dt><dd><a href="/patient-profile.html?id=${a.patient_code}">${a.patient_code}</a></dd>
+      <dt>Emergency contact</dt><dd><a href="tel:${a.emergency_contact}">${a.emergency_contact}</a></dd>
+      <dt>Raised</dt><dd>${fmt(a.created_at)}</dd><dt>Last reported</dt><dd>${fmt(a.last_reported_at)}</dd><dt>Reason</dt><dd>${a.reason}</dd>
+      <dt>Device</dt><dd>${a.device_code}</dd></dl>
+    <h3>Transitions</h3><ul class="timeline" style="margin:8px 0">${events.map((v) => html`<li><b>${v.to_status}</b> · ${fmt(v.created_at)}
+      <div class="small muted">${v.staff_name || 'System'}${v.note ? ` — ${v.note}` : ''}</div></li>`)}</ul>
+    <h3>Related sensor readings</h3>${table(['Time', 'Temp', 'Heart rate', 'Status'], readings.map((r) => html`<tr><td>${fmt(r.recorded_at)}</td><td>${temp(r.temperature)}</td><td>${bpm(r.heart_rate)}</td><td>${badge(r.emergency_status)}</td></tr>`))}` });
+}
+function bind(el) {
+  el.onclick = (e) => {
+    const d = e.target.closest('button')?.dataset; if (!d) return;
+    if (d.view) details(d.view).catch((x) => toast(x.message, 'error'));
+    if (d.ack) alertAction(d.ack, 'acknowledge', App.refresh);
+    if (d.res) alertAction(d.res, 'resolve', App.refresh);
+  };
+}
+
+async function monitor(root) {
+  set(root, html`<div><h1>Live emergency monitoring</h1><p class="muted">Updates automatically as devices report.</p></div>
+    <p class="notice">Sensor readings are informational only. They are not medical diagnoses.</p><div id="rules"></div>
+    <section class="card"><div class="filters"><input class="grow" id="q" placeholder="Search patient" aria-label="Search">
+    <select id="state" aria-label="State"><option value="">All states</option><option>EMERGENCY</option><option>NORMAL</option><option>UNKNOWN</option></select></div></section>
+    <div class="monitor" id="grid"></div>`);
+  let data;
+  const draw = () => {
+    const q = $('#q').value.toLowerCase(); const state = $('#state').value;
+    const list = data.patients.filter((p) => (!state || p.monitoring.state === state) && `${p.patient_code} ${p.full_name}`.toLowerCase().includes(q));
+    set($('#grid'), list.length ? list.map((p) => {
+      const { state: st, reading: r, alert: a, device } = p.monitoring; const loc = p.location;
+      return html`<article class="card pcard ${st}"><header><div><h2>${p.full_name}</h2><span class="small muted">${p.patient_code} · ${p.age} yrs · ${p.gender}</span></div>${badge(st)}</header>
+        <div class="row">${r ? source(r.is_simulated) : demoTag(p.is_demo)}</div>
+        <div class="vitals"><div class="vital"><small>Temperature</small><b>${temp(r?.temperature)}</b></div><div class="vital"><small>Heart rate</small><b>${bpm(r?.heart_rate)}</b></div></div>
+        <dl><dt>Last reading</dt><dd>${fmt(r?.recorded_at)}</dd><dt>Emergency contact</dt><dd><a href="tel:${p.emergency_contact}">${p.emergency_contact}</a></dd>
+          <dt>Home address</dt><dd>${address(p)}</dd>
+          <dt>GPS</dt><dd>${loc ? html`<a href="${mapsLink(loc.latitude, loc.longitude)}" target="_blank" rel="noopener noreferrer">${loc.latitude}, ${loc.longitude}</a> ${loc.simulated && source(true)}` : 'Location unavailable'}</dd>
+          <dt>Hardware</dt><dd>${device ? html`${device.deviceId} ${badge(device.status)}` : 'No device assigned'}</dd>
+          ${a && html`<dt>Alert raised</dt><dd>${fmt(a.created_at)} ${badge(a.status)} ${source(a.is_simulated)}</dd>`}</dl>
+        <p class="row" style="margin-top:14px">${a ? buttons(a) : ''}<a class="btn ghost sm" href="/patient-profile.html?id=${p.patient_code}">Patient</a></p></article>`;
+    }) : html`<div class="card empty">No patients match.</div>`);
+  };
+  App.refresh = async (background) => {
+    data = await api('/emergency/monitor', { background });
+    set($('#rules'), data.prototypeRules ? html`<p class="notice warn">Prototype demonstration rules are ON. They are not clinically validated.</p>` : '');
+    draw();
+  };
+  $('#q').oninput = draw; $('#state').onchange = draw;
+  bind($('#grid'));
+  await App.refresh();
+}
+
+async function historyView(root) {
+  set(root, html`<div><h1>Emergency history</h1><p class="muted">Every alert and its status changes.</p></div>
+    <section class="card"><form class="filters" id="filters"><input class="grow" name="q" placeholder="Search patient" aria-label="Search">
+    <select name="status" aria-label="Status"><option value="">All statuses</option><option>ACTIVE</option><option>ACKNOWLEDGED</option><option>RESOLVED</option></select>
+    <select name="simulated" aria-label="Source"><option value="">Real and simulated</option><option value="0">Device data only</option><option value="1">Simulated only</option></select></form></section>
+    <section class="card" id="list"></section>`);
+  const form = $('#filters');
+  App.refresh = async (background) => {
+    const { alerts } = await api(`/emergency/alerts?${new URLSearchParams(formData(form))}`, { background });
+    set($('#list'), table(['Raised', 'Patient', 'Reason', 'Status', 'Source', 'Acknowledged by', 'Resolved by', ''], alerts.map((a) => html`<tr class="${a.status === 'ACTIVE' ? 'emergency' : ''}">
+      <td>${fmt(a.created_at)}</td><td>${a.full_name}<div class="small muted">${a.patient_code}</div></td><td>${a.reason}</td><td>${badge(a.status)}</td><td>${source(a.is_simulated)}</td>
+      <td>${a.acknowledged_name || '—'}</td><td>${a.resolved_name || '—'}</td><td class="nowrap">${buttons(a)}</td></tr>`), 'No alerts found.'));
+  };
+  form.oninput = debounce(() => App.refresh().catch((e) => toast(e.message, 'error')));
+  form.onsubmit = (e) => e.preventDefault();
+  bind($('#list'));
+  await App.refresh();
+}
+page(view === 'history' ? 'Emergency history' : 'Emergency monitoring', 'emergency.view', view === 'history' ? historyView : monitor);
+
+},location() {
+
+page('Patient GPS location', 'location.view', async (root) => {
+  set(root, html`<div><h1>Patient location</h1><p class="muted">Only coordinates actually reported are shown. Home addresses are never plotted as live positions.</p></div>
+    <section class="card"><p class="notice mapnote">The preview cannot load street maps, so markers sit on a plain grid. The installed app shows OpenStreetMap. To add a test marker, send coordinates from the simulator in Settings (administrator).</p><div id="map"></div><p class="small muted">Blue: device report. Orange dashed: simulated. Red: patient has an open alert.</p></section>
+    <section class="card" id="list"></section>`);
+  const map = L.map('map').setView([20, 0], 2);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+  const layer = L.layerGroup().addTo(map);
+  const markers = {};
+  let fitted = false;
+
+  App.refresh = async (background) => {
+    const { locations } = await api('/sensors/locations', { background });
+    layer.clearLayers();
+    const points = [];
+    for (const p of locations) {
+      if (p.last_latitude == null) continue;
+      const at = [p.last_latitude, p.last_longitude];
+      points.push(at);
+      markers[p.patient_code] = L.circleMarker(at, {
+        radius: 11, weight: 3, fillOpacity: 0.85, color: '#fff',
+        fillColor: p.emergency ? '#d7263d' : p.last_location_simulated ? '#e68a00' : '#1d63d8',
+        ...(p.last_location_simulated ? { color: '#7a4300', dashArray: '4 3' } : {}),
+      }).bindPopup(render(html`<b>${p.full_name}</b><br>${p.patient_code} · ${p.age} · ${p.gender}<br>Emergency contact: ${p.emergency_contact}<br>
+        ${fmt(p.last_location_at)}<br>${source(p.last_location_simulated)}<br><a href="${mapsLink(...at)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>`)).addTo(layer);
+    }
+    if (points.length && !fitted) { map.fitBounds(points, { padding: [40, 40], maxZoom: 15 }); fitted = true; }
+    set($('#list'), table(['Patient', 'Latitude', 'Longitude', 'Last reported', 'Availability', ''], locations.map((p) => {
+      const ok = p.last_latitude != null;
+      return html`<tr class="${p.emergency ? 'emergency' : ''}"><td>${p.full_name}<div class="small muted">${p.patient_code}</div></td>
+        <td>${ok ? p.last_latitude : '—'}</td><td>${ok ? p.last_longitude : '—'}</td><td>${fmt(p.last_location_at)}</td>
+        <td>${ok ? source(p.last_location_simulated) : 'Location unavailable'}</td>
+        <td class="nowrap">${ok && html`<button class="btn ghost sm" data-show="${p.patient_code}">Show on map</button>
+          <a class="btn sm" href="${mapsLink(p.last_latitude, p.last_longitude)}" target="_blank" rel="noopener noreferrer">Google Maps</a>`}</td></tr>`;
+    }), 'No patients.'));
+  };
+  $('#list').onclick = (e) => {
+    const m = markers[e.target.dataset.show]; if (!m) return;
+    map.setView(m.getLatLng(), 16); m.openPopup(); $('#map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  await App.refresh();
+});
+
+},sensors() {
+
+page('Sensor history', 'sensors.view', async (root) => {
+  const { patients } = await api('/patients');
+  const latest = (await api('/sensors/history')).readings[0];
+  const preset = new URLSearchParams(nav.search).get('patient') || latest?.patient_code || patients[0]?.patient_code || '';
+  set(root, html`<div><h1>Sensor history</h1><p class="muted">Temperature, heart rate and emergency status over time.</p></div>
+    <p class="notice">Sensor readings are informational only. They are not medical diagnoses.</p>
+    <section class="card"><form class="filters" id="filters">
+      ${field('patientId', 'Patient', { value: preset, options: [['', 'All patients'], ...patients.map((p) => [p.patient_code, `${p.patient_code} — ${p.full_name}`])] })}
+      ${field('from', 'From date', { type: 'date' })}${field('to', 'To date', { type: 'date' })}${field('deviceId', 'Device ID')}
+      ${field('type', 'Data type', { options: [['all', 'All'], ['temperature', 'Temperature'], ['heart', 'Heart rate'], ['status', 'Emergency status']] })}
+      ${field('simulated', 'Source', { options: [['', 'All'], ['0', 'Device data'], ['1', 'Simulated']] })}</form></section>
+    <div class="cols charts">${[['temperature', 'Temperature (°C)'], ['heart', 'Heart rate (bpm)'], ['status', 'Emergency status (1 = emergency)']].map(([k, t]) =>
+      html`<section class="card" data-chart="${k}"><header><h2>${t}</h2></header><canvas id="c_${k}" aria-label="${t} chart"></canvas></section>`)}</div>
+    <section class="card" id="list"></section>`);
+  const form = $('#filters');
+  const charts = {};
+  function chart(key, rows, pick, color, stepped) {
+    const labels = rows.map((r) => new Date(r.recorded_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    const data = rows.map(pick);
+    if (charts[key]) { Object.assign(charts[key].data, { labels }); charts[key].data.datasets[0].data = data; return charts[key].update('none'); }
+    charts[key] = new Chart($(`#c_${key}`), {
+      type: 'line', data: { labels, datasets: [{ data, borderColor: color, backgroundColor: `${color}1f`, fill: true, tension: stepped ? 0 : 0.3, stepped, pointRadius: 2, borderWidth: 2 }] },
+      options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 6, maxRotation: 0 } }, y: stepped ? { min: 0, max: 1, ticks: { stepSize: 1 } } : {} } },
+    });
+  }
+  App.refresh = async (background) => {
+    const f = formData(form);
+    const q = new URLSearchParams();
+    for (const k of ['patientId', 'deviceId', 'simulated']) if (f[k]) q.set(k, f[k].trim());
+    if (f.from) q.set('from', new Date(`${f.from}T00:00:00`).toISOString());
+    if (f.to) q.set('to', new Date(`${f.to}T23:59:59.999`).toISOString());
+    const { readings } = await api(`/sensors/history?${q}`, { background });
+    document.querySelectorAll('[data-chart]').forEach((el) => {
+      el.hidden = !f.patientId || !readings.length || !(f.type === 'all' || f.type === el.dataset.chart);
+    });
+    if (f.patientId) {
+      const rows = [...readings].reverse();
+      chart('temperature', rows, (r) => r.temperature, '#1d63d8');
+      chart('heart', rows, (r) => r.heart_rate, '#0891b2');
+      chart('status', rows, (r) => (r.emergency_status === 'EMERGENCY' ? 1 : r.emergency_status === 'NORMAL' ? 0 : null), '#d7263d', true);
+    }
+    const show = (k) => f.type === 'all' || f.type === k;
+    set($('#list'), html`${!f.patientId && html`<p class="muted">Select one patient to see charts.</p>`}${table(
+      ['Date', 'Time', 'Patient', ...(show('temperature') ? ['Temperature'] : []), ...(show('heart') ? ['Heart rate'] : []), ...(show('status') ? ['Emergency status'] : []), 'Device', 'Source'],
+      readings.map((r) => { const d = new Date(r.recorded_at); return html`<tr><td class="nowrap">${d.toLocaleDateString()}</td><td class="nowrap">${d.toLocaleTimeString()}</td><td>${r.full_name}</td>
+        ${show('temperature') && html`<td>${temp(r.temperature)}</td>`}${show('heart') && html`<td>${bpm(r.heart_rate)}</td>`}${show('status') && html`<td>${badge(r.emergency_status)}</td>`}
+        <td>${r.device_code}</td><td>${source(r.is_simulated)}</td></tr>`; }), 'No readings for these filters.')}`);
+  };
+  form.oninput = debounce(() => App.refresh().catch((e) => toast(e.message, 'error')));
+  form.onsubmit = (e) => e.preventDefault();
+  await App.refresh();
+});
+
+},devices() {
+
+page('Device management', 'devices.manage', async (root) => {
+  const { patients } = await api('/patients');
+  const options = [['', 'Unassigned'], ...patients.map((p) => [p.patient_code, `${p.patient_code} — ${p.full_name}`])];
+  const showKey = (deviceId, key) => modal({ title: `API key for ${deviceId}`, cancel: 'I have copied it', body: html`
+    <p class="notice warn">Copy this key now. It will not be shown again.</p><code class="key">${key}</code>
+    <p class="small muted">Put it in the Pico's config.py. Never place it in website code.</p>` });
+  set(root, html`<div class="page-head"><div><h1>Hardware devices</h1><p class="muted">Connection status comes from the last heartbeat or reading.</p></div>
+    <button class="btn" id="new">${icon('device')}Register device</button></div><section class="card" id="list"></section>`);
+
+  const open = (d) => modal({ title: d ? `Edit ${d.device_id}` : 'Register device', submit: 'Save', cancel: 'Cancel',
+    body: html`<div class="grid-form">${!d && field('deviceId', 'Device ID (e.g. PICO001)', { required: true })}
+      ${field('name', 'Device name', { value: d?.name, required: true })}${field('type', 'Device type', { value: d?.type || 'Raspberry Pi Pico W' })}
+      ${field('patientId', 'Assigned patient', { value: d?.patient_code, options })}</div>`,
+    onSubmit: async (b) => {
+      const r = await api(d ? `/devices/${d.device_id}` : '/devices', { method: d ? 'PUT' : 'POST', body: b });
+      await App.refresh();
+      if (r.apiKey) setTimeout(() => showKey(b.deviceId, r.apiKey)); else toast('Device saved.');
+    } });
+
+  App.refresh = async (background) => {
+    const { devices } = await api('/devices', { background });
+    set($('#list'), table(['Device', 'Type', 'Patient', 'Connection', 'Last communication', 'Temp', 'Heart rate', 'API key', ''], devices.map((d) => html`<tr>
+      <td><b>${d.device_id}</b> ${demoTag(d.is_demo)}<div class="small muted">${d.name}</div></td><td>${d.type}</td><td>${d.patient_code ? `${d.patient_code} · ${d.patient_name}` : 'Unassigned'}</td>
+      <td>${badge(d.status)}</td><td>${fmt(d.last_seen)}</td><td class="nowrap">${temp(d.last_temperature)}</td><td class="nowrap">${bpm(d.last_heart_rate)}</td><td>${badge(d.credential)}</td>
+      <td class="nowrap"><button class="btn ghost sm" data-a="edit" data-id="${d.device_id}">Edit</button> <button class="btn ghost sm" data-a="history" data-id="${d.device_id}">History</button>
+      <button class="btn ghost sm" data-a="key" data-id="${d.device_id}">New key</button> ${d.credential === 'Issued' && html`<button class="btn danger sm" data-a="revoke" data-id="${d.device_id}">Revoke</button>`}</td></tr>`), 'No devices registered.'));
+    $('#list').onclick = async (e) => {
+      const { a, id } = e.target.dataset; if (!a) return;
+      const path = `/devices/${encodeURIComponent(id)}`;
+      if (a === 'edit') open(devices.find((d) => d.device_id === id));
+      if (a === 'history') {
+        const { history } = await api(`${path}/history`);
+        modal({ title: `${id} communication history`, body: table(['Time', 'Type', 'IP'], history.map((h) => html`<tr><td>${fmt(h.created_at)}</td><td>${h.kind}</td><td>${h.ip}</td></tr>`), 'No communication yet.') });
+      }
+      if (a === 'key') confirmBox('Issue new key', `The old key for ${id} will stop working.`, async () => {
+        const r = await api(`${path}/new-key`, { method: 'POST', body: {} }); await App.refresh(); setTimeout(() => showKey(id, r.apiKey));
+      });
+      if (a === 'revoke') confirmBox('Revoke credentials', `${id} will be unable to send data until a new key is issued.`, async () => {
+        await api(`${path}/revoke`, { method: 'POST', body: {} }); toast('Credentials revoked.'); await App.refresh();
+      });
+    };
+  };
+  $('#new').onclick = () => open();
+  await App.refresh();
+});
+
+},admin() {
+
+const views = {
+  async staff(root) {
+    const ROLES = ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST'];
+    set(root, html`<div class="page-head"><div><h1>Staff accounts</h1><p class="muted">Only administrators can create accounts.</p></div>
+      <button class="btn" id="new">${icon('add')}Add staff</button></div><section class="card" id="list"></section>`);
+    const open = (s) => modal({ title: s ? `Edit ${s.staff_code}` : 'Add staff member', submit: 'Save', cancel: 'Cancel',
+      body: html`<div class="grid-form">${!s && field('staff_code', 'Staff ID', { required: true })}${field('name', 'Full name', { value: s?.name, required: true })}
+        ${field('email', 'Email', { value: s?.email, type: 'email', required: true })}${field('role', 'Role', { value: s?.role || 'NURSE', options: ROLES })}
+        ${field('department', 'Department', { value: s?.department })}${field('phone', 'Phone', { value: s?.phone })}
+        ${field('password', s ? 'New password (leave blank to keep)' : 'Temporary password (10+ chars)', { type: 'password', required: !s, attrs: 'autocomplete="new-password"' })}
+        ${s && field('active', 'Account', { value: s.active, options: [[1, 'Active'], [0, 'Disabled']] })}</div>`,
+      onSubmit: async (b) => { await api(s ? `/staff/${s.id}` : '/staff', { method: s ? 'PUT' : 'POST', body: b }); toast('Staff saved.'); await App.refresh(); } });
+    App.refresh = async (background) => {
+      const { staff } = await api('/staff', { background });
+      set($('#list'), table(['Staff ID', 'Name', 'Email', 'Role', 'Department', 'Account', ''], staff.map((s) => html`<tr><td><b>${s.staff_code}</b></td>
+        <td>${s.name} ${demoTag(s.is_demo)}</td><td>${s.email}</td><td>${s.role}</td><td>${s.department || '—'}</td><td>${badge(s.active ? 'Active' : 'Disabled')}</td>
+        <td><button class="btn ghost sm" data-id="${s.id}">Edit</button></td></tr>`)));
+      $('#list').onclick = (e) => { const s = staff.find((x) => String(x.id) === e.target.dataset.id); if (s) open(s); };
+    };
+    $('#new').onclick = () => open();
+    await App.refresh();
+  },
+
+  async audit(root) {
+    set(root, html`<div><h1>Audit logs</h1><p class="muted">Who did what, and when. Passwords and keys are never recorded.</p></div>
+      <section class="card"><input id="q" placeholder="Search action, staff ID or record" aria-label="Search"></section><section class="card" id="list"></section>`);
+    App.refresh = async (background) => {
+      const { logs } = await api(`/audit-logs?q=${encodeURIComponent($('#q').value)}`, { background });
+      set($('#list'), table(['Time', 'Staff ID', 'Action', 'Record', 'Details'], logs.map((l) => html`<tr><td class="nowrap">${fmt(l.created_at)}</td>
+        <td>${l.staff_code || '—'}</td><td><b>${l.action}</b></td><td>${l.record || '—'}</td><td class="small muted">${l.metadata || ''}</td></tr>`), 'No log entries.'));
+    };
+    $('#q').oninput = debounce(() => App.refresh());
+    await App.refresh();
+  },
+
+  async profile(root) {
+    const u = App.user;
+    set(root, html`<div class="hero"><div><h1>${u.name}</h1><p>${u.role} · ${u.staffCode}</p></div></div>
+      <div class="cols"><section class="card"><header><h2>Account</h2></header><dl><dt>Email</dt><dd>${u.email}</dd><dt>Department</dt><dd>${u.department || '—'}</dd>
+        <dt>Phone</dt><dd>${u.phone || '—'}</dd><dt>Permissions</dt><dd>${u.permissions.join(', ')}</dd></dl></section>
+      <form class="card" id="pw"><header><h2>Change password</h2></header><div class="grid-form">
+        ${field('currentPassword', 'Current password', { type: 'password', required: true, full: true })}
+        ${field('newPassword', 'New password (10+ characters)', { type: 'password', required: true, full: true })}
+        <div class="full"><button class="btn">Update password</button></div></div></form></div>`);
+    $('#pw').onsubmit = async (e) => {
+      e.preventDefault();
+      try { await api('/auth/change-password', { method: 'POST', body: formData(e.target) }); e.target.reset(); toast('Password changed.'); }
+      catch (x) { toast(x.message, 'error'); }
+    };
+  },
+
+  async settings(root) {
+    if (!can('system.manage')) {
+      set(root, html`<div><h1>Settings</h1></div><section class="card"><p>System settings are managed by administrators. You can change your password on <a href="/profile.html">My profile</a>.</p></section>`);
+      return;
+    }
+    const data = await api('/settings');
+    const s = data.settings;
+    const { patients } = await api('/patients');
+    const base = data.publicUrl || nav.origin;
+    const n = (k, l, attrs) => field(k, l, { value: s[k], type: 'number', required: true, attrs });
+    set(root, html`<div><h1>Settings</h1><p class="muted">Monitoring rules, demo data, simulator and hardware connection.</p></div>
+      <div class="cols">
+      <form class="card" id="rules"><header><h2>Monitoring</h2></header>
+        <p class="notice warn">Prototype rules are for demonstration only. They are not medical thresholds.</p><div class="grid-form" style="margin-top:12px">
+        ${field('prototype_rules_enabled', 'Prototype rules', { value: s.prototype_rules_enabled, options: [[0, 'Off (device status only)'], [1, 'On']] })}
+        ${n('rule_temperature_max', 'Temperature above (°C)', 'step="0.1"')}${n('rule_heart_rate_min', 'Heart rate below (bpm)')}${n('rule_heart_rate_max', 'Heart rate above (bpm)')}
+        ${n('device_timeout_seconds', 'Device offline after (seconds)')}${n('reading_stale_minutes', 'Reading stale after (minutes)')}
+        <div class="full"><button class="btn">Save settings</button></div></div></form>
+      <section class="card"><header><h2>Hardware connection</h2></header><dl><dt>Website URL</dt><dd>${base}</dd><dt>Data endpoint</dt><dd><code>POST ${base}/api/hardware/sensor-data</code></dd>
+        <dt>Headers</dt><dd><code>X-API-Key, X-Device-Id</code></dd><dt>Self-registration</dt><dd>${data.provisioningEnabled ? 'Enabled' : 'Disabled'}</dd></dl>
+        <p>Register a device on the <a href="/devices.html">Devices</a> page to get its key. Full steps are in docs/HARDWARE_GUIDE.md.</p></section>
+      <form class="card" id="sim"><header><h2>Sensor simulator</h2><span class="tag">SIMULATED DATA</span></header><div class="grid-form">
+        ${field('patientId', 'Patient', { full: true, required: true, options: [['', 'Select patient'], ...patients.map((p) => [p.patient_code, `${p.patient_code} — ${p.full_name}`])] })}
+        ${field('temperature', 'Temperature (°C)', { type: 'number', value: 36.8, attrs: 'step="0.1"' })}${field('heartRate', 'Heart rate (bpm)', { type: 'number', value: 78 })}
+        ${field('latitude', 'Test latitude (optional)', { type: 'number', attrs: 'step="any"' })}${field('longitude', 'Test longitude (optional)', { type: 'number', attrs: 'step="any"' })}
+        ${field('emergencyStatus', 'Emergency status', { options: ['NORMAL', 'EMERGENCY'] })}
+        <div class="full"><button class="btn">Send simulated reading</button></div></div></form>
+      <section class="card"><header><h2>Demo data</h2>${badge(data.demoLoaded ? 'Active' : 'Not loaded')}</header>
+        ${data.production ? html`<p>Demo data is disabled in production.</p>` : html`<p>10 fictional patients, staff for all four roles, appointments, readings, two alerts and devices. No GPS coordinates are invented. Clearing never deletes your own records.</p>
+        <p class="row" style="margin:12px 0"><button class="btn" id="load">Load Demo Data</button><button class="btn danger" id="clear">Clear Demo Data</button></p>
+        <p class="small muted">Local development logins are listed in README.md:</p>${table(['Staff ID', 'Email', 'Role'], data.demoAccounts.map((a) => html`<tr><td>${a.staffId}</td><td>${a.email}</td><td>${a.role}</td></tr>`))}`}</section>
+      </div>`);
+    const submit = (id, fn) => { $(id).onsubmit = async (e) => { e.preventDefault(); try { await fn(formData(e.target)); } catch (x) { toast(x.message, 'error'); } }; };
+    submit('#rules', async (b) => { await api('/settings', { method: 'PUT', body: b }); toast('Settings saved.'); });
+    submit('#sim', async (b) => {
+      const num = (v) => (v === '' ? null : Number(v));
+      const r = await api('/simulate', { method: 'POST', body: { ...b, temperature: num(b.temperature), heartRate: num(b.heartRate), latitude: num(b.latitude), longitude: num(b.longitude) } });
+      toast(r.duplicate ? 'Duplicate ignored (sent too quickly).' : 'Simulated reading sent.');
+    });
+    if ($('#load')) {
+      $('#load').onclick = () => api('/demo/load', { method: 'POST', body: {} }).then(() => { toast('Demo data loaded.'); nav.reload(); }).catch((x) => toast(x.message, 'error'));
+      $('#clear').onclick = () => confirmBox('Clear demo data', 'Remove all demonstration records? Your own records are kept.', async () => {
+        const r = await api('/demo/clear', { method: 'POST', body: {} });
+        toast(r.keptPatients.length ? `Cleared. Kept (linked to your data): ${r.keptPatients.join(', ')}` : 'Demo data cleared.');
+        setTimeout(() => nav.reload(), 800);
+      });
+    }
+    // The page is a form, so live refresh is intentionally off here.
+    App.refresh = null;
+  },
+};
+const v = document.body.dataset.view;
+page({ staff: 'Staff management', audit: 'Audit logs', profile: 'Staff profile', settings: 'Settings' }[v],
+  { staff: 'staff.manage', audit: 'audit.view' }[v], views[v]);
+
+}};
+const FILES = { dashboard: ['dashboard', ''], patients: ['patients', 'list'], 'patient-register': ['patients', 'register'], 'patient-profile': ['patients', 'profile'],
+  appointments: ['appointments', ''], emergency: ['emergency', 'monitor'], 'emergency-history': ['emergency', 'history'], location: ['location', ''], 'sensor-history': ['sensors', ''],
+  devices: ['devices', ''], staff: ['admin', 'staff'], 'audit-logs': ['admin', 'audit'], profile: ['admin', 'profile'], settings: ['admin', 'settings'] };
+function go(href) {
+  const url = new URL(href, 'https://preview.invalid');
+  const name = url.pathname.slice(1).replace('.html', '');
+  if (!FILES[name] || !me) return showLogin();
+  document.querySelectorAll('dialog, #drawer').forEach((e) => e.remove());
+  document.body.classList.remove('nav-open');
+  nav.pathname = url.pathname; nav.search = url.search; App.refresh = null;
+  document.body.dataset.view = FILES[name][1];
+  window.scrollTo(0, 0);
+  PAGES[FILES[name][0]]();
+}
+// Page scripts set nav.href to move between pages.
+Object.defineProperty(nav, 'href', { set(v) { go(v); }, get() { return ''; } });
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="/"]');
+  if (a) { e.preventDefault(); go(a.getAttribute('href')); }
+}, true);
+function showLogin() {
+  document.querySelectorAll('dialog, #drawer').forEach((e) => e.remove());
+  App.refresh = null;
+  const ADMIN_ID = 'demo.admin';
+  const ADMIN_PASSWORD = 'Admin@12345';
+  set($('#app'), html`<main class="login"><section class="art"><div class="brand" style="padding:0"><img src="${LOGO}" alt=""><div><b>SmartCare Hospital</b><span>Management and patient monitoring</span></div></div>
+    <div><h1>Care that keeps watch.</h1><p>Patient records, appointments and live emergency monitoring in one workspace for hospital staff.</p>
+    <svg class="pulse-line" viewBox="0 0 520 90" aria-hidden="true"><path d="M0 50H130l14-14 16 28 20-56 24 70 18-28h70l14-12 14 12h200"/></svg></div>
+    <div class="chips"><span>Live alerts</span><span>Role-based access</span><span>Pico W ready</span></div></section>
+    <section class="panel"><form class="roles" id="adminLoginForm" autocomplete="off">
+      <h1>Administrator sign in</h1>
+      <p class="muted">Access is restricted to the administrator account only.</p>
+      <div id="loginError" class="error-box" style="display:none"></div>
+      <div><label for="loginId">Admin ID</label><input id="loginId" name="id" required autocomplete="username" placeholder="Enter admin ID"></div>
+      <div><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Enter password"></div>
+      <button class="btn" type="submit">Sign in</button>
+      <p class="small muted">Other staff roles are disabled on this login page.</p>
+    </form></section></main>`);
+  $('#adminLoginForm').onsubmit = (e) => {
+    e.preventDefault();
+    const id = ($('#loginId').value || '').trim().toLowerCase();
+    const pw = $('#loginPassword').value || '';
+    const err = $('#loginError');
+    const admin = DB.staff.find((s) => s.role === 'ADMIN' && s.active);
+    const ok = admin && (id === ADMIN_ID.toLowerCase() || id === (admin.staff_code || '').toLowerCase() || id === (admin.email || '').toLowerCase()) && pw === ADMIN_PASSWORD;
+    if (!ok) { err.style.display = 'block'; err.textContent = 'Invalid administrator ID or password.'; return; }
+    err.style.display = 'none';
+    me = admin;
+    go('/dashboard.html');
+  };
+}
+// A gentle stream of simulated readings so the monitor behaves like a live one.
+setInterval(() => {
+  DB.devices.filter((d) => d.is_demo && d.last_seen && d.patient_code).forEach((d) => {
+    const p = DB.patients.find((x) => x.patient_code === d.patient_code);
+    if (p) addReading(p, d.device_id, +(36.5 + Math.random() * 0.5).toFixed(1), 72 + Math.round(Math.random() * 16), 'NORMAL');
+  });
+  const live = ['/dashboard.html', '/emergency.html', '/sensor-history.html', '/devices.html'];
+  if (me && live.includes(nav.pathname) && !$('dialog[open]') && !['INPUT', 'SELECT'].includes(document.activeElement?.tagName)) App.refresh?.(true)?.catch(() => {});
+}, 12000);
+seed();
+showLogin();
+</script>
+
+</body></html>
